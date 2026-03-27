@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Nexus Leasing | AI-Powered Property Management Automation</title>
+    <!-- Google Fonts & Font Awesome -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: radial-gradient(circle at 10% 20%, rgba(10, 15, 28, 1) 0%, rgba(2, 5, 14, 1) 100%);
+            color: #eef2ff;
+            line-height: 1.4;
+            scroll-behavior: smooth;
+        }
+
+        /* glass morphism + blur layers */
+        .glass-panel {
+            background: rgba(15, 25, 45, 0.45);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(80, 140, 240, 0.25);
+            border-radius: 2rem;
+            box-shadow: 0 20px 35px -12px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255,255,255,0.05);
+        }
+
+        .glass-card {
+            background: rgba(20, 30, 50, 0.55);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(70, 130, 255, 0.2);
+            border-radius: 1.75rem;
+            transition: all 0.3s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+        }
+
+        .glass-card:hover {
+            border-color: rgba(80, 150, 255, 0.6);
+            background: rgba(30, 45, 70, 0.6);
+            transform: translateY(-4px);
+            box-shadow: 0 25px 40px -15px rgba(0, 80, 255, 0.25);
+        }
+
+        /* bento grid layout */
+        .bento-grid {
+            display: grid;
+            grid-template-columns: repeat(12, 1fr);
+            gap: 1.5rem;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem 2rem 3rem;
+        }
+
+        /* scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0a0f1c;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #2c3f66;
+            border-radius: 10px;
+        }
+
+        /* typography */
+        h1 {
+            font-weight: 700;
+            font-size: 2.5rem;
+            letter-spacing: -0.02em;
+            background: linear-gradient(135deg, #FFFFFF 0%, #A5C9FF 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        h2 {
+            font-weight: 600;
+            font-size: 1.5rem;
+            letter-spacing: -0.01em;
+        }
+        .badge-pipeline {
+            background: #1e2a4a;
+            border-radius: 100px;
+            padding: 0.25rem 0.9rem;
+            font-size: 0.7rem;
+            font-weight: 500;
+            color: #b9d0ff;
+        }
+        .stage-tag {
+            background: rgba(0, 200, 255, 0.12);
+            border-left: 3px solid #2f8eff;
+            padding: 0.25rem 0.8rem;
+            border-radius: 30px;
+            font-size: 0.7rem;
+            font-weight: 500;
+        }
+
+        /* pipeline flex */
+        .pipeline-scroll {
+            display: flex;
+            gap: 0.8rem;
+            overflow-x: auto;
+            padding-bottom: 0.8rem;
+            scrollbar-width: thin;
+        }
+        .pipeline-item {
+            background: rgba(0, 0, 0, 0.35);
+            border-radius: 3rem;
+            padding: 0.5rem 1.2rem;
+            white-space: nowrap;
+            font-size: 0.8rem;
+            font-weight: 500;
+            backdrop-filter: blur(4px);
+            border: 1px solid rgba(255,255,255,0.08);
+        }
+        .active-stage {
+            background: linear-gradient(95deg, #1f4b8a, #0e2d54);
+            border-color: #3b82f6;
+            box-shadow: 0 0 10px rgba(59,130,246,0.3);
+        }
+
+        /* buttons */
+        .btn-glow {
+            background: rgba(59, 130, 246, 0.9);
+            border: none;
+            padding: 0.6rem 1.4rem;
+            border-radius: 2rem;
+            font-weight: 500;
+            color: white;
+            transition: 0.2s;
+            cursor: pointer;
+            backdrop-filter: blur(4px);
+            box-shadow: 0 4px 12px rgba(0, 80, 255, 0.2);
+        }
+        .btn-glow:hover {
+            background: #3b82f6;
+            transform: scale(0.97);
+            box-shadow: 0 8px 18px rgba(59,130,246,0.4);
+        }
+        .btn-outline-light {
+            background: transparent;
+            border: 1px solid rgba(80, 150, 255, 0.6);
+            border-radius: 2rem;
+            padding: 0.5rem 1.2rem;
+            color: #bbd9ff;
+            transition: all 0.2s;
+        }
+
+        /* animations */
+        @keyframes fadeSlideUp {
+            0% { opacity: 0; transform: translateY(15px);}
+            100% { opacity: 1; transform: translateY(0);}
+        }
+        .animate-in {
+            animation: fadeSlideUp 0.5s ease-out forwards;
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            background: #0c1a2f;
+            border-radius: 40px;
+            padding: 0.2rem 0.8rem;
+        }
+
+        .gradient-border {
+            position: relative;
+            background: linear-gradient(135deg, rgba(45, 85, 255, 0.2), rgba(100, 60, 200, 0.1));
+            border-radius: 2rem;
+        }
+
+        footer {
+            border-top: 1px solid rgba(72, 120, 200, 0.2);
+        }
+
+        @media (max-width: 780px) {
+            .container { padding: 1.2rem; }
+            h1 { font-size: 1.8rem; }
+            .bento-grid { gap: 1rem; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- Header section with glassmorphism -->
+    <div class="glass-panel" style="padding: 1.5rem 2rem; margin-bottom: 2rem;">
+        <div class="bento-grid">
+            <div class="col-span-12 md:col-span-8" style="grid-column: span 8;">
+                <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+                    <i class="fas fa-robot" style="font-size: 2rem; color: #3b82f6;"></i>
+                    <h1>Nexus Leasing<span style="font-weight: 400; font-size: 1rem; background: none; -webkit-background-clip: unset; color: #8aadff;"> · Autonomous Property Pipeline</span></h1>
+                </div>
+                <p style="margin-top: 0.75rem; color: #b4cbff; max-width: 85%;">Zero-touch automation: Zillow → ShowMojo → Buildium → eSign → Owner updates. Live pipeline simulation.</p>
+            </div>
+            <div style="grid-column: span 4; display: flex; justify-content: flex-end; align-items: center;">
+                <div class="status-badge"><i class="fas fa-sync-alt fa-fw" style="color:#2ecc71;"></i> <span>LIVE AUTOMATION</span></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- BENTO GRID: MAIN DASHBOARD -->
+    <div class="bento-grid">
+        <!-- 1. Pipeline visualization (dynamic stages) -->
+        <div class="glass-card" style="grid-column: span 12; padding: 1.5rem;">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; margin-bottom: 1.2rem;">
+                <h2><i class="fas fa-chalkboard-user"></i> Intelligent Leasing Funnel</h2>
+                <span class="badge-pipeline"><i class="far fa-clock"></i> Real-time sync · Zapier + GHL core</span>
+            </div>
+            <div class="pipeline-scroll" id="pipelineContainer">
+                <!-- dynamic pipeline stages will be injected via JS -->
+            </div>
+            <div style="margin-top: 1rem; font-size: 0.7rem; display: flex; gap: 1rem; flex-wrap: wrap;">
+                <span><i class="fas fa-check-circle" style="color:#2ecc71;"></i>  Auto SMS/Email</span>
+                <span><i class="fas fa-google-drive"></i>  GDrive folder mapping</span>
+                <span><i class="fas fa-file-signature"></i>  Lease eSign flow</span>
+            </div>
+        </div>
+
+        <!-- 2. Live lead simulator card (glassmorphism bento) -->
+        <div class="glass-card" style="grid-column: span 6; padding: 1.5rem;">
+            <div style="display: flex; justify-content: space-between;">
+                <h2><i class="fas fa-user-plus"></i> Lead Simulator</h2>
+                <i class="fas fa-bolt" style="color: #ffb347;"></i>
+            </div>
+            <p style="margin: 0.75rem 0 1rem; font-size: 0.85rem;">Test end-to-end: Zillow → ShowMojo → GHL stages → App → Approval → Lease signed</p>
+            <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+                <input type="text" id="leadName" placeholder="Full name" value="Emma Rivera" style="background: rgba(10,20,35,0.7); border: 1px solid #2c4875; border-radius: 40px; padding: 0.7rem 1rem; color: white; width: 160px;">
+                <input type="email" id="leadEmail" placeholder="Email" value="emma.r@example.com" style="background: rgba(10,20,35,0.7); border: 1px solid #2c4875; border-radius: 40px; padding: 0.7rem 1rem; color: white; width: 180px;">
+                <button class="btn-glow" id="simulateLeadBtn"><i class="fas fa-meteor"></i> Inject Lead</button>
+            </div>
+            <div id="leadLog" style="margin-top: 1.2rem; background: rgba(0,0,0,0.35); border-radius: 1rem; padding: 0.8rem; font-family: monospace; font-size: 0.75rem; max-height: 140px; overflow-y: auto;">
+                ⚡ waiting for lead injection...
+            </div>
+        </div>
+
+        <!-- 3. Showing & App automation (bento) -->
+        <div class="glass-card" style="grid-column: span 6; padding: 1.5rem;">
+            <h2><i class="fas fa-calendar-check"></i> Showing + App Automation</h2>
+            <div style="display: flex; gap: 1rem; margin: 1rem 0 0.5rem;">
+                <button id="simulateShowingBtn" class="btn-outline-light" style="cursor: pointer;"><i class="fas fa-door-open"></i> Simulate ShowMojo Schedule</button>
+                <button id="simulateAppSubmitBtn" class="btn-outline-light" style="cursor: pointer;"><i class="fas fa-file-alt"></i> Simulate Application</button>
+            </div>
+            <div style="margin-top: 0.8rem;">
+                <div><i class="fas fa-sms" style="color:#2ecc71;"></i> <span id="smsPreview">📱 SMS: Ready to send confirmation</span></div>
+                <div><i class="fas fa-envelope" style="color:#3b82f6;"></i> <span id="emailPreview">📧 Lease & approval emails auto-trigger</span></div>
+            </div>
+        </div>
+
+        <!-- 4. Screening & Lease generation (bento) -->
+        <div class="glass-card" style="grid-column: span 4; padding: 1.5rem;">
+            <h2><i class="fas fa-clipboard-list"></i> Screening Logic</h2>
+            <div style="margin-top: 0.8rem;">
+                <select id="screeningDecision" style="background: #0f1a2b; border-radius: 30px; padding: 0.5rem 1rem; border: 1px solid #2e4a7a; color:white;">
+                    <option value="Approved">✅ Approved</option>
+                    <option value="Denied">❌ Denied</option>
+                    <option value="Conditional">⚠️ Conditional</option>
+                </select>
+                <button id="triggerScreeningBtn" class="btn-glow" style="margin-left: 0.8rem; padding: 0.5rem 1rem;">Apply Screening</button>
+            </div>
+            <div id="screeningMsg" style="font-size: 0.7rem; margin-top: 1rem; background: #071228; padding: 0.5rem; border-radius: 1rem;"></div>
+        </div>
+
+        <!-- 5. Lease eSign + Owner update -->
+        <div class="glass-card" style="grid-column: span 4; padding: 1.5rem;">
+            <h2><i class="fas fa-file-signature"></i> Lease & Owner Updates</h2>
+            <button id="simulateLeaseSignedBtn" class="btn-glow" style="width: 100%; margin: 0.8rem 0;"><i class="fas fa-pen-fancy"></i> Simulate Lease Signed</button>
+            <div id="ownerNote" style="background: #0e172b; border-radius: 1rem; padding: 0.6rem; font-size: 0.7rem;"><i class="fas fa-home"></i> Owner notification will appear here</div>
+        </div>
+
+        <!-- 6. Google Drive / Sheets tracker preview -->
+        <div class="glass-card" style="grid-column: span 4; padding: 1.5rem;">
+            <h2><i class="fab fa-google-drive"></i> Storage & Sheets</h2>
+            <div style="font-size: 0.75rem; margin-top: 0.5rem;"><i class="fas fa-folder-tree"></i> 📁 Leasing/123 Main St/Applicants/Emma Rivera/</div>
+            <div style="font-size: 0.7rem; background: #0a1022; border-radius: 1rem; padding: 0.6rem; margin-top: 0.8rem;">
+                📊 Google Sheets Tracker: <span id="sheetStatus">No applicants yet</span>
+            </div>
+        </div>
+
+        <!-- 7. Internal notifications + Slack style -->
+        <div class="glass-card" style="grid-column: span 12; padding: 1.5rem;">
+            <div style="display: flex; justify-content: space-between;">
+                <h2><i class="fab fa-slack"></i> Internal Alerts (Slack / Email)</h2>
+                <span class="badge-pipeline"><i class="fas fa-bell"></i> Real-time micro-alerts</span>
+            </div>
+            <div id="alertLog" style="display: flex; flex-direction: column; gap: 8px; margin-top: 1rem; max-height: 150px; overflow-y: auto;">
+                <div class="stage-tag" style="width: fit-content;">🟢 System ready · Listening for pipeline events</div>
+            </div>
+        </div>
+    </div>
+
+    <footer style="margin-top: 2rem; text-align: center; padding: 1.5rem; font-size: 0.7rem; opacity: 0.7;">
+        <i class="fas fa-cogs"></i> Zapier + Go High Level + Buildium + ShowMojo | Full automation: lead → lease signed → owner update | zero manual steps
+    </footer>
+</div>
+
+<script>
+    // ---------- STATE MANAGEMENT ----------
+    let currentLead = {
+        id: null,
+        name: "",
+        email: "",
+        phone: "+1 555 123 4567",
+        property: "123 Main Street",
+        stage: "New Lead",
+        appSubmitted: false,
+        screeningStatus: null,
+        leaseSigned: false
+    };
+
+    const stagesOrder = [
+        "New Lead", "Contacted", "Showing Scheduled", "Confirmed Showing",
+        "Application Submitted", "Screening", "Approved", "Denied", "Lease Sent", "Signed", "Move In"
+    ];
+
+    // Helper to update pipeline UI
+    function renderPipeline() {
+        const container = document.getElementById("pipelineContainer");
+        if (!container) return;
+        container.innerHTML = "";
+        stagesOrder.forEach(stage => {
+            const isActive = (currentLead.stage === stage);
+            const div = document.createElement("div");
+            div.className = `pipeline-item ${isActive ? 'active-stage' : ''}`;
+            div.innerHTML = `<span>${stage}</span> ${isActive ? '<i class="fas fa-location-arrow" style="font-size: 0.6rem; margin-left: 6px;"></i>' : ''}`;
+            container.appendChild(div);
+        });
+    }
+
+    function addLog(message, type = "info") {
+        const logDiv = document.getElementById("leadLog");
+        if (logDiv) {
+            const p = document.createElement("div");
+            p.innerHTML = `🔄 ${new Date().toLocaleTimeString()} - ${message}`;
+            p.style.borderBottom = "1px solid #1f3552";
+            p.style.padding = "4px 0";
+            logDiv.prepend(p);
+            if (logDiv.children.length > 8) logDiv.removeChild(logDiv.lastChild);
+        }
+        // also internal alert
+        const alertContainer = document.getElementById("alertLog");
+        if (alertContainer) {
+            const alertMsg = document.createElement("div");
+            alertMsg.className = "stage-tag";
+            alertMsg.style.width = "auto";
+            alertMsg.style.background = "rgba(40,80,140,0.3)";
+            alertMsg.innerHTML = `<i class="fas fa-bolt"></i> ${message}`;
+            alertContainer.prepend(alertMsg);
+            if (alertContainer.children.length > 8) alertContainer.removeChild(alertContainer.lastChild);
+        }
+    }
+
+    function updateSmsEmailPreview(sms, email) {
+        document.getElementById("smsPreview").innerHTML = `📱 SMS: ${sms}`;
+        document.getElementById("emailPreview").innerHTML = `📧 ${email}`;
+    }
+
+    function updateSheetTracker() {
+        const sheetSpan = document.getElementById("sheetStatus");
+        if (currentLead.name && currentLead.stage !== "New Lead") {
+            sheetSpan.innerHTML = `📄 ${currentLead.name} | ${currentLead.property} | Status: ${currentLead.stage}`;
+        } else {
+            sheetSpan.innerHTML = "No applicants yet";
+        }
+    }
+
+    function updateOwnerNotification(message) {
+        const ownerDiv = document.getElementById("ownerNote");
+        if (ownerDiv) {
+            ownerDiv.innerHTML = `<i class="fas fa-home"></i> 📧 Owner: ${message}`;
+        }
+    }
+
+    function sendAutoSmsAndEmailForStage(stage, leadData) {
+        if (stage === "New Lead") {
+            updateSmsEmailPreview(`Hi ${leadData.name}, schedule showing: https://showmojo.link/123`, `Email: Schedule your showing at ${leadData.property}`);
+            addLog(`📱 Auto SMS + Email sent to ${leadData.name} (lead intake)`, "info");
+        } else if (stage === "Showing Scheduled") {
+            updateSmsEmailPreview(`Showing confirmed for ${leadData.property} at 2:00 PM. Reply YES`, `Confirmation email with details`);
+            addLog(`📅 Showing confirmation sent → waiting YES/NO logic`, "info");
+        } else if (stage === "Confirmed Showing") {
+            updateSmsEmailPreview(`Great! Here is application link: https://apply.nexus.com/${leadData.id}`, `Application link email sent`);
+            addLog(`📝 Application link delivered automatically`, "info");
+        } else if (stage === "Application Submitted") {
+            updateSmsEmailPreview(`Application received, screening started.`, `App received: docs stored in GDrive`);
+            addLog(`📎 Uploaded to Google Drive /Applicants/${leadData.name}/ and Google Sheets updated`, "success");
+        } else if (stage === "Approved") {
+            updateSmsEmailPreview(`Approved! Lease will be sent shortly.`, `Approval email: Your application is approved.`);
+            addLog(`✅ Screening Approved → Lease generation triggered`, "success");
+            // auto move to lease sent after 1 sec simulation
+            setTimeout(() => {
+                if (currentLead.stage === "Approved") {
+                    currentLead.stage = "Lease Sent";
+                    renderPipeline();
+                    updateSheetTracker();
+                    addLog(`📄 Lease document generated & sent for eSignature via GHL`, "success");
+                    updateSmsEmailPreview(`Lease sent to your email, please sign within 24h`, `eSign request: ${leadData.name} lease ready`);
+                }
+            }, 1200);
+        } else if (stage === "Denied") {
+            updateSmsEmailPreview(`Application status update`, `We are unable to approve your application at this time.`);
+            addLog(`❌ Denial email sent automatically`, "warn");
+        } else if (stage === "Conditional") {
+            updateSmsEmailPreview(`Conditional approval: please submit additional documents.`, `Additional docs required.`);
+            addLog(`⚠️ Conditional approval email + request for extra files`, "info");
+        } else if (stage === "Signed") {
+            updateSmsEmailPreview(`🎉 Lease signed! Welcome!`, `Lease fully executed`);
+            addLog(`✍️ Lease signed event → Owner notification: New tenant placed`, "success");
+            updateOwnerNotification(`Tenant ${leadData.name} signed lease for ${leadData.property}. Move-in June 1.`);
+            addLog(`📧 Owner automatic update email sent: "New Tenant Placed"`, "success");
+        }
+    }
+
+    function updateStage(newStage, skipAutoComm = false) {
+        if (!stagesOrder.includes(newStage)) return;
+        currentLead.stage = newStage;
+        renderPipeline();
+        updateSheetTracker();
+        if (!skipAutoComm) {
+            sendAutoSmsAndEmailForStage(newStage, currentLead);
+        }
+        // internal Slack notification
+        addLog(`📢 Internal Slack: Lead ${currentLead.name} moved to "${newStage}"`, "info");
+        if (newStage === "Application Submitted") {
+            addLog(`💾 Google Drive folder structure created: Leasing/${currentLead.property}/Applicants/${currentLead.name}/`, "success");
+        }
+        if (newStage === "Signed") {
+            // final update
+            updateOwnerNotification(`Tenant ${currentLead.name} has signed the lease for ${currentLead.property}. Lease document attached.`);
+        }
+    }
+
+    // reset with new lead
+    function createNewLead(name, email) {
+        const leadId = "lead_" + Math.floor(Math.random() * 10000);
+        currentLead = {
+            id: leadId,
+            name: name,
+            email: email,
+            phone: "+1 555 123 4567",
+            property: "123 Main Street",
+            stage: "New Lead",
+            appSubmitted: false,
+            screeningStatus: null,
+            leaseSigned: false
+        };
+        updateStage("New Lead", false);
+        addLog(`✨ New lead captured from Zillow: ${name} (${email}) → GoHighLevel CRM`, "success");
+        // simulate showing link generation
+        setTimeout(() => {
+            if (currentLead.stage === "New Lead") {
+                addLog(`⏳ Auto move to "Contacted" after 2 sec (demo logic)`, "info");
+                updateStage("Contacted", false);
+            }
+        }, 2000);
+        return currentLead;
+    }
+
+    // simulate showing scheduled
+    function simulateShowing() {
+        if (!currentLead.id) {
+            addLog(`⚠️ No active lead. Please inject a lead first.`, "error");
+            return;
+        }
+        if (currentLead.stage === "Contacted" || currentLead.stage === "New Lead") {
+            updateStage("Showing Scheduled", false);
+            addLog(`🏠 ShowMojo: Showing scheduled for ${currentLead.name} at property 123 Main Street.`, "success");
+            // Auto reply YES simulation after 1.5 sec (moving to confirmed)
+            setTimeout(() => {
+                if (currentLead.stage === "Showing Scheduled") {
+                    addLog(`✅ Lead replied YES to confirmation SMS → Moving to Confirmed Showing`, "success");
+                    updateStage("Confirmed Showing", false);
+                }
+            }, 1800);
+        } else {
+            addLog(`Can't schedule showing: current stage = ${currentLead.stage}`, "warn");
+        }
+    }
+
+    function simulateApplication() {
+        if (!currentLead.id) {
+            addLog(`No lead found. Inject lead first.`, "error");
+            return;
+        }
+        if (currentLead.stage === "Confirmed Showing" || currentLead.stage === "Showing Scheduled" || currentLead.stage === "Application Submitted") {
+            if (currentLead.stage !== "Application Submitted") {
+                updateStage("Application Submitted", false);
+                addLog(`📋 Application submitted via Buildium. Documents uploading to Google Drive & Google Sheets updated.`, "success");
+                // after app submitted, move to Screening
+                setTimeout(() => {
+                    if (currentLead.stage === "Application Submitted") {
+                        updateStage("Screening", false);
+                        addLog(`🔍 Screening status: In review (Buildium integration)`, "info");
+                    }
+                }, 1000);
+            } else {
+                addLog(`Application already submitted.`, "info");
+            }
+        } else {
+            addLog(`Cannot submit application: Lead stage = ${currentLead.stage}. Showing must be confirmed first.`, "warn");
+        }
+    }
+
+    function triggerScreening() {
+        if (!currentLead.id) {
+            addLog(`No lead to screen.`, "error");
+            return;
+        }
+        if (currentLead.stage !== "Screening") {
+            addLog(`Lead not in Screening stage. Current: ${currentLead.stage}`, "warn");
+            return;
+        }
+        const decision = document.getElementById("screeningDecision").value;
+        if (decision === "Approved") {
+            updateStage("Approved", false);
+            document.getElementById("screeningMsg").innerHTML = "✅ Approved: lease generation started.";
+        } else if (decision === "Denied") {
+            updateStage("Denied", false);
+            document.getElementById("screeningMsg").innerHTML = "❌ Denial email sent.";
+        } else if (decision === "Conditional") {
+            updateStage("Conditional", false);
+            document.getElementById("screeningMsg").innerHTML = "⚠️ Conditional approval email sent, requesting additional docs.";
+            // for conditional we set a fake hold
+            addLog(`📎 Conditional: extra docs requested`, "info");
+        }
+    }
+
+    function simulateLeaseSigned() {
+        if (!currentLead.id) {
+            addLog(`No active lead`, "error");
+            return;
+        }
+        if (currentLead.stage === "Lease Sent") {
+            updateStage("Signed", false);
+            addLog(`📝 eSignature completed via GoHighLevel → Lease signed, Owner notified`, "success");
+        } else if (currentLead.stage === "Approved") {
+            addLog(`Lease was not sent yet, auto-trigger lease generation first...`, "info");
+            updateStage("Lease Sent", false);
+            setTimeout(() => {
+                if (currentLead.stage === "Lease Sent") simulateLeaseSigned();
+            }, 800);
+        } else {
+            addLog(`Cannot sign lease: current stage = ${currentLead.stage}. Need lease sent first.`, "warn");
+        }
+    }
+
+    // Event listeners
+    document.getElementById("simulateLeadBtn").addEventListener("click", () => {
+        const name = document.getElementById("leadName").value.trim() || "Jane Cooper";
+        const email = document.getElementById("leadEmail").value.trim() || "jane@example.com";
+        createNewLead(name, email);
+    });
+    document.getElementById("simulateShowingBtn").addEventListener("click", simulateShowing);
+    document.getElementById("simulateAppSubmitBtn").addEventListener("click", simulateApplication);
+    document.getElementById("triggerScreeningBtn").addEventListener("click", triggerScreening);
+    document.getElementById("simulateLeaseSignedBtn").addEventListener("click", simulateLeaseSigned);
+
+    // initial dummy lead (to demonstrate UI)
+    window.addEventListener("DOMContentLoaded", () => {
+        createNewLead("Michael Chen", "michael.chen@email.com");
+        // small enhancements
+        addLog("⚙️ Zapier webhooks active | Go High Level pipeline ready | Automation rules: 24h follow-up, 48h lease reminder", "info");
+    });
+</script>
+</body>
+</html>
